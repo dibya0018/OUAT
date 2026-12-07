@@ -2,6 +2,8 @@
  * Files that tell agents and crawlers what the site is: /llms.txt, /sitemap.xml and the MCP
  * Server Card. All public and read-only, so any origin may fetch them.
  */
+import fs from 'node:fs'
+import { fileURLToPath } from 'node:url'
 import { Router } from 'express'
 import { BRAND } from '../../src/lib/brand.js'
 import { PAGE_META } from '../../src/lib/pageMeta.js'
@@ -89,27 +91,70 @@ router.get('/llms.txt', async (_req, res, next) => {
 
 const xml = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' })[c])
 
+/**
+ * When this build of the site was made (dist/index.html): the last time pages whose words live in
+ * the code (story, impact…) can have changed. Without a build (dev server), when the server started.
+ */
+const BUILT_AT = (() => {
+  try {
+    return fs.statSync(fileURLToPath(new URL('../../dist/index.html', import.meta.url))).mtime
+  } catch {
+    return new Date()
+  }
+})()
+
+const toDate = (value) => {
+  const date = value ? new Date(value) : null
+  return date && !Number.isNaN(date.getTime()) ? date : null
+}
+/** The latest of `dates`, ignoring missing ones; `fallback` if there are none. */
+const latest = (dates, fallback = null) => dates.filter(Boolean).reduce((a, b) => (b > a ? b : a), null) ?? fallback
+
+/** When a product last changed: products.updated_at, or before that column exists, the day it was added. */
+const productChanged = (p) => toDate(p.updatedAt ?? p.createdAt)
+
+const MONTHS = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december']
+/** A policy's "updated" text ("October 2026") as the first of that month, or null. */
+function policyUpdated(text) {
+  const match = /^([a-z]+)\s+(\d{4})$/i.exec(String(text ?? '').trim())
+  const month = match ? MONTHS.indexOf(match[1].toLowerCase()) : -1
+  return month === -1 ? null : new Date(Date.UTC(Number(match[2]), month, 1))
+}
+
+/** Every public page with when it last changed ([path, lastmod, changefreq, priority]). */
+export async function sitemapEntries() {
+  const [products, collections] = await Promise.all([orFallback(getProducts(), []), orFallback(getCollections(), [])])
+  const collectionChanged = (slug) =>
+    latest(
+      [toDate(collections.find((c) => c.slug === slug)?.updatedAt), ...products.filter((p) => p.collection === slug).map(productChanged)],
+      BUILT_AT,
+    )
+  const catalogueChanged = latest([...collections.map((c) => toDate(c.updatedAt)), ...products.map(productChanged)], BUILT_AT)
+
+  return [
+    // The homepage also carries copy from the code, so a new build counts too.
+    ['/', latest([catalogueChanged, BUILT_AT]), 'weekly', '1.0'],
+    ['/shop', catalogueChanged, 'weekly', '0.9'],
+    ...Object.entries(COLLECTION_PATHS).map(([slug, path]) => [path, collectionChanged(slug), 'weekly', '0.8']),
+    ['/about', BUILT_AT, 'monthly', '0.7'],
+    ['/impact', BUILT_AT, 'monthly', '0.7'],
+    ['/gifting-b2b', BUILT_AT, 'monthly', '0.8'],
+    ['/contact', BUILT_AT, 'yearly', '0.5'],
+    ...products.map((p) => [`/product/${p.slug}`, productChanged(p) ?? BUILT_AT, 'monthly', '0.7']),
+    ...Object.entries(POLICIES).map(([slug, p]) => [`/policies/${slug}`, policyUpdated(p.updated) ?? BUILT_AT, 'yearly', '0.3']),
+  ]
+}
+
 router.get('/sitemap.xml', async (_req, res, next) => {
   try {
     const base = siteUrl()
-    const products = await orFallback(getProducts(), [])
-    const urls = [
-      ['/', 'weekly', '1.0'],
-      ['/shop', 'weekly', '0.9'],
-      ...Object.values(COLLECTION_PATHS).map((p) => [p, 'weekly', '0.8']),
-      ['/about', 'monthly', '0.7'],
-      ['/impact', 'monthly', '0.7'],
-      ['/gifting-b2b', 'monthly', '0.8'],
-      ['/contact', 'yearly', '0.5'],
-      ...products.map((p) => [`/product/${p.slug}`, 'monthly', '0.7']),
-      ...Object.keys(POLICIES).map((slug) => [`/policies/${slug}`, 'yearly', '0.3']),
-    ]
+    const entries = await sitemapEntries()
     const body = [
       '<?xml version="1.0" encoding="UTF-8"?>',
       '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
-      ...urls.map(
-        ([path, freq, priority]) =>
-          `  <url><loc>${xml(base + path)}</loc><changefreq>${freq}</changefreq><priority>${priority}</priority></url>`,
+      ...entries.map(
+        ([path, lastmod, freq, priority]) =>
+          `  <url><loc>${xml(base + path)}</loc><lastmod>${lastmod.toISOString().slice(0, 10)}</lastmod><changefreq>${freq}</changefreq><priority>${priority}</priority></url>`,
       ),
       '</urlset>',
       '',

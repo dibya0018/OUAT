@@ -12,7 +12,8 @@ CREATE TABLE IF NOT EXISTS collections (
   audience_line TEXT NULL,
   image_json JSON NULL,
   sort_order INT NOT NULL DEFAULT 0,
-  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS products (
@@ -31,6 +32,8 @@ CREATE TABLE IF NOT EXISTS products (
   short_story TEXT NULL,
   description TEXT NULL,
   details_json JSON NULL,
+  -- Last change to the row (photo changes set it too: server/lib/productImagesDb.js). Sitemap lastmod.
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   INDEX idx_products_collection (collection_slug),
   INDEX idx_products_featured (featured),
   INDEX idx_products_active (is_active),

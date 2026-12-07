@@ -55,6 +55,13 @@ async function migrateProductsTable(connection) {
     `ALTER TABLE products ADD COLUMN is_active TINYINT(1) NOT NULL DEFAULT 1 AFTER available_quantity`,
   )
   await tryAlter(connection, `ALTER TABLE products ADD INDEX idx_products_active (is_active)`)
+  // When each product and collection last changed (sitemap lastmod). Existing rows start at today.
+  for (const table of ['products', 'collections']) {
+    await tryAlter(
+      connection,
+      `ALTER TABLE ${table} ADD COLUMN updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP`,
+    )
+  }
 
   const [cols] = await connection.query(
     `SELECT COLUMN_NAME FROM information_schema.COLUMNS

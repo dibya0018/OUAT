@@ -19,19 +19,41 @@ export async function imagesByProductIds(productIds) {
   return map
 }
 
+/**
+ * Mark a product as changed (products.updated_at, the sitemap's lastmod for its page) when its photos
+ * change, which doesn't touch the products row itself. Does nothing until npm run db:migrate has
+ * added the column.
+ */
+async function touchProduct(productId) {
+  try {
+    await query('UPDATE products SET updated_at = CURRENT_TIMESTAMP WHERE id = :id', { id: productId })
+  } catch (err) {
+    if (err.code !== 'ER_BAD_FIELD_ERROR') console.warn('[images] could not mark product as changed:', err.message)
+  }
+}
+
+const sameImages = (a, b) =>
+  a.length === b.length && a.every((x, i) => x.src === b[i].src && x.alt === b[i].alt && x.tone === b[i].tone)
+
+/** Set a product's photos, in order. The admin's product save sends them every time: unchanged, nothing is written. */
 export async function replaceProductImages(productId, images) {
+  const next = images
+    .filter((img) => img?.src)
+    .map((img) => ({ src: img.src, alt: img.alt ?? '', tone: img.tone || 'sand' }))
+  const current = (await imagesByProductIds([productId])).get(productId) ?? []
+  if (sameImages(current, next)) return
+
   await callProcedure('sp_product_images_delete_for_product', { p_product_id: productId })
-  for (let i = 0; i < images.length; i++) {
-    const img = images[i]
-    if (!img?.src) continue
+  for (let i = 0; i < next.length; i++) {
     await callProcedure('sp_product_image_insert', {
       p_product_id: productId,
       p_sort_order: i,
-      p_image_src: img.src,
-      p_alt_text: img.alt ?? '',
-      p_tone: img.tone ?? 'sand',
+      p_image_src: next[i].src,
+      p_alt_text: next[i].alt,
+      p_tone: next[i].tone,
     })
   }
+  await touchProduct(productId)
 }
 
 export async function appendProductImage(productId, image) {
@@ -74,5 +96,6 @@ export async function deleteProductImageAt(productId, sortOrder) {
   for (let i = 0; i < rest.length; i++) {
     await query('UPDATE product_images SET sort_order = :i WHERE id = :id', { i, id: rest[i].id })
   }
+  await touchProduct(productId)
   return { src: target.image_src, alt: target.alt_text, tone: target.tone || 'sand' }
 }

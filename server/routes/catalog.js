@@ -26,6 +26,13 @@ function isoDay(value) {
   return `${value.getFullYear()}-${pad(value.getMonth() + 1)}-${pad(value.getDate())}`
 }
 
+/** TIMESTAMP column -> ISO time, or null (updated_at exists once npm run db:migrate has added it). */
+function isoTime(value) {
+  if (!value) return null
+  const date = value instanceof Date ? value : new Date(value)
+  return Number.isNaN(date.getTime()) ? null : date.toISOString()
+}
+
 function mapProduct(row, images = []) {
   return {
     id: row.id,
@@ -38,6 +45,7 @@ function mapProduct(row, images = []) {
     isNew: Boolean(row.is_new),
     featured: Boolean(row.featured),
     createdAt: isoDay(row.created_at),
+    updatedAt: isoTime(row.updated_at),
     origin: row.origin,
     colour: row.colour,
     shortStory: row.short_story,
@@ -58,6 +66,7 @@ function mapCollection(row) {
     heroTitleRest: row.hero_title_rest,
     audienceLine: row.audience_line,
     image: jsonField(row.image_json, { src: null, alt: '', tone: 'sand' }),
+    updatedAt: isoTime(row.updated_at),
   }
 }
 
