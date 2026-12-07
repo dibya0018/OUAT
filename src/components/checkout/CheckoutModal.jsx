@@ -10,7 +10,9 @@ import { trackEvent } from '../../lib/analytics'
 import { loadRazorpayScript } from '../../lib/loadRazorpay'
 import {
   checkoutCod,
+  checkoutMagic,
   checkoutRazorpay,
+  confirmMagicCheckout,
   getPaymentConfig,
   validateCoupon,
   verifyRazorpayPayment,
@@ -55,7 +57,8 @@ export default function CheckoutModal() {
 
   const [stepIndex, setStepIndex] = useState(0)
   const [summaryOpen, setSummaryOpen] = useState(false)
-  const [payConfig, setPayConfig] = useState({ codEnabled: true, razorpayEnabled: false })
+  const [payConfig, setPayConfig] = useState({ codEnabled: true, razorpayEnabled: false, magicCheckout: false })
+  const [configLoaded, setConfigLoaded] = useState(false)
   const [paymentMethod, setPaymentMethod] = useState('razorpay')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -106,15 +109,18 @@ export default function CheckoutModal() {
   useEffect(() => {
     if (!open) return
     resetFlow()
+    setConfigLoaded(false)
     getPaymentConfig()
       .then((c) => {
         setPayConfig({
           codEnabled: c.codEnabled !== false,
           razorpayEnabled: Boolean(c.razorpayEnabled),
+          magicCheckout: Boolean(c.razorpayEnabled && c.magicCheckout),
         })
         setPaymentMethod(c.razorpayEnabled ? 'razorpay' : 'cod')
       })
       .catch(() => {})
+      .finally(() => setConfigLoaded(true))
     trackEvent('InitiateCheckout', {
       currency: 'INR',
       value: subtotal,
@@ -195,9 +201,9 @@ export default function CheckoutModal() {
     },
   })
 
-  const finishSuccess = ({ hasAccount = false } = {}) => {
+  const finishSuccess = ({ hasAccount = false, email: emailOverride } = {}) => {
     window.dispatchEvent(new Event('ouat:orders-changed'))
-    const email = form.email.trim()
+    const email = String(emailOverride || form.email).trim()
     onOrderSuccess()
     closeCheckout()
     // Guests must register or sign in before they can see order status (no order id in URL/state).
@@ -276,10 +282,112 @@ export default function CheckoutModal() {
     }
   }
 
+  // Razorpay can take a moment to mark the order paid / placed after its window reports success.
+  const confirmMagic = async (ids, attempts) => {
+    let last = null
+    for (let i = 0; i < attempts; i += 1) {
+      if (i) await new Promise((r) => setTimeout(r, 1500))
+      last = await confirmMagicCheckout(ids)
+      if (last.ok && !last.waiting) return last
+    }
+    return last
+  }
+
+  /** Magic Checkout: Razorpay's window collects phone, address, coupon and payment (online or COD). */
+  const payMagic = async () => {
+    setBusy(true)
+    setError('')
+    try {
+      const res = await checkoutMagic({
+        items: itemsPayload(lines),
+        giftNote: hasGift ? form.giftNote.trim() : '',
+        customer: isAuthenticated ? { name: user?.name, email: user?.email, phone: user?.phone } : undefined,
+      })
+      if (!res.ok) throw new Error(res.error || 'Could not start checkout')
+      const Razorpay = await loadRazorpayScript({ magic: true })
+      const { razorpay, orderId, orderNumber } = res
+      const ids = { orderId, razorpayOrderId: razorpay.orderId }
+      const phone = String(user?.phone ?? '').replace(/\D/g, '').slice(-10)
+      await new Promise((resolve, reject) => {
+        let settled = false
+        const finish = (done) => {
+          settled = true
+          finishSuccess({ hasAccount: done?.hasAccount, email: done?.email })
+          resolve()
+        }
+        const rzp = new Razorpay({
+          key: razorpay.keyId,
+          one_click_checkout: true,
+          order_id: razorpay.orderId,
+          name: 'O.U.A.T.',
+          description: `Order ${orderNumber}`,
+          show_coupons: true,
+          prefill: isAuthenticated
+            ? { name: user?.name || '', email: user?.email || '', ...(phone ? { contact: `+91${phone}` } : {}) }
+            : {},
+          theme: { color: '#3d4a3a' },
+          handler: async () => {
+            settled = true // the window may also report a close while this runs
+            try {
+              const done = await confirmMagic(ids, 5)
+              if (!done?.ok) throw new Error(done?.error || 'Could not confirm your order')
+              // If Razorpay still shows it as unpaid, the webhook confirms it and emails the customer.
+              finish(done)
+            } catch (err) {
+              settled = true
+              reject(err)
+            }
+          },
+          modal: {
+            // A COD order may close the window without calling the handler: check before calling it cancelled.
+            ondismiss: async () => {
+              if (settled) return
+              try {
+                const done = await confirmMagic(ids, 1)
+                if (done?.ok && !done.waiting) return finish(done)
+              } catch {
+                // fall through: treat as cancelled
+              }
+              settled = true
+              reject(new Error('Payment cancelled'))
+            },
+          },
+        })
+        rzp.open()
+      })
+    } catch (e) {
+      if (e.message !== 'Payment cancelled') setError(e.message || 'Checkout failed')
+    } finally {
+      setBusy(false)
+    }
+  }
+
   const onPay = () => {
     if (paymentMethod === 'cod') payCod()
     else payRazorpay()
   }
+
+  const magic = payConfig.magicCheckout
+
+  const giftNoteBlock = hasGift && (
+    <div className="rounded-xs border border-line p-4">
+      <p className="flex items-center gap-2 text-sm font-medium">
+        <Icon name="gift" size={16} className="text-primary" /> This order is a gift
+      </p>
+      <p className="mt-1 text-xs text-ink-soft">
+        {giftNames.join(', ')} will be wrapped in recycled card. Add the message for our handwritten note (optional).
+      </p>
+      <textarea
+        className="mt-3 w-full border border-line bg-transparent p-3 font-sans text-sm focus:border-primary focus:outline-none"
+        rows={3}
+        maxLength={300}
+        placeholder="Your message"
+        aria-label="Gift message"
+        value={form.giftNote}
+        onChange={(e) => setField('giftNote', e.target.value)}
+      />
+    </div>
+  )
 
   const step = STEPS[stepIndex]
 
@@ -395,7 +503,27 @@ export default function CheckoutModal() {
                 </p>
               )}
 
-              {step === 'contact' && (
+              {!configLoaded && <p className="text-sm text-ink-soft">Loading…</p>}
+
+              {configLoaded && magic && (
+                <div className="space-y-6">
+                  <p className="text-sm text-ink-soft">
+                    Next, Razorpay&apos;s secure checkout asks for your mobile number and delivery address. Apply a
+                    coupon there and pay by UPI, card or net banking
+                    {payConfig.codEnabled ? ', or choose cash on delivery' : ''}.
+                  </p>
+                  {giftNoteBlock}
+                  <dl className="space-y-2 border-t border-line pt-4">
+                    <div className="flex justify-between text-base">
+                      <dt>Subtotal</dt>
+                      <dd className="tabular-nums font-medium">{formatPrice(subtotal)}</dd>
+                    </div>
+                    <p className="text-xs text-ink-soft">Coupons and any delivery charges are shown in the next step.</p>
+                  </dl>
+                </div>
+              )}
+
+              {configLoaded && !magic && step === 'contact' && (
                 <div className="space-y-4">
                   <p className="text-sm text-ink-soft">Enter your mobile number to continue.</p>
                   <FormField
@@ -412,7 +540,7 @@ export default function CheckoutModal() {
                 </div>
               )}
 
-              {step === 'pincode' && (
+              {configLoaded && !magic && step === 'pincode' && (
                 <div className="space-y-4">
                   <p className="text-sm text-ink-soft">Where should we deliver?</p>
                   <FormField
@@ -428,7 +556,7 @@ export default function CheckoutModal() {
                 </div>
               )}
 
-              {step === 'address' && (
+              {configLoaded && !magic && step === 'address' && (
                 <div className="space-y-4">
                   <p className="text-sm text-ink-soft">Delivery address &amp; contact</p>
                   <div className="grid gap-4 sm:grid-cols-2">
@@ -480,7 +608,7 @@ export default function CheckoutModal() {
                 </div>
               )}
 
-              {step === 'pay' && (
+              {configLoaded && !magic && step === 'pay' && (
                 <div className="space-y-6">
                   <div className="rounded-xs border border-line p-4 text-sm">
                     <p className="font-medium">Deliver to</p>
@@ -499,26 +627,7 @@ export default function CheckoutModal() {
                     </button>
                   </div>
 
-                  {hasGift && (
-                    <div className="rounded-xs border border-line p-4">
-                      <p className="flex items-center gap-2 text-sm font-medium">
-                        <Icon name="gift" size={16} className="text-primary" /> This order is a gift
-                      </p>
-                      <p className="mt-1 text-xs text-ink-soft">
-                        {giftNames.join(', ')} will be wrapped in recycled card. Add the message for our handwritten
-                        note (optional).
-                      </p>
-                      <textarea
-                        className="mt-3 w-full border border-line bg-transparent p-3 font-sans text-sm focus:border-primary focus:outline-none"
-                        rows={3}
-                        maxLength={300}
-                        placeholder="Your message"
-                        aria-label="Gift message"
-                        value={form.giftNote}
-                        onChange={(e) => setField('giftNote', e.target.value)}
-                      />
-                    </div>
-                  )}
+                  {giftNoteBlock}
 
                   <div>
                     <p className="mb-2 text-xs font-medium uppercase tracking-widest text-ink-soft">Coupon</p>
@@ -633,7 +742,15 @@ export default function CheckoutModal() {
           )}
         </div>
 
-        {lines.length > 0 && (
+        {lines.length > 0 && configLoaded && magic && (
+          <div className="flex gap-3 border-t border-line px-5 py-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
+            <Button type="button" className="flex-1" onClick={payMagic} disabled={busy}>
+              {busy ? 'Please wait…' : 'Continue to secure checkout'}
+            </Button>
+          </div>
+        )}
+
+        {lines.length > 0 && configLoaded && !magic && (
           <div className="flex gap-3 border-t border-line px-5 py-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
             {stepIndex > 0 && step !== 'pay' && (
               <Button type="button" variant="outline" onClick={goBack} disabled={busy}>

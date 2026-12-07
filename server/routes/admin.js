@@ -816,6 +816,7 @@ adminApi.get('/settings', async (_req, res, next) => {
       ok: true,
       settings: {
         codEnabled: s.cod_enabled !== '0',
+        magicCheckoutEnabled: s.magic_checkout_enabled === '1',
         razorpayKeyId: s.razorpay_key_id || process.env.RAZORPAY_KEY_ID || '',
         razorpayConfigured: Boolean(creds),
       },
@@ -827,12 +828,19 @@ adminApi.get('/settings', async (_req, res, next) => {
 
 adminApi.put('/settings', async (req, res, next) => {
   try {
-    const { codEnabled, razorpayKeyId, razorpayKeySecret } = req.body ?? {}
+    const { codEnabled, magicCheckoutEnabled, razorpayKeyId, razorpayKeySecret } = req.body ?? {}
     if (codEnabled != null) {
       await query(
         `INSERT INTO admin_settings (setting_key, setting_value) VALUES ('cod_enabled', :v)
          ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value)`,
         { v: codEnabled ? '1' : '0' },
+      )
+    }
+    if (magicCheckoutEnabled != null) {
+      await query(
+        `INSERT INTO admin_settings (setting_key, setting_value) VALUES ('magic_checkout_enabled', :v)
+         ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value)`,
+        { v: magicCheckoutEnabled ? '1' : '0' },
       )
     }
     if (razorpayKeyId != null) {
