@@ -13,6 +13,7 @@ import accountRouter from './routes/account.js'
 import adminRouter from './routes/admin.js'
 import paymentsRouter from './routes/payments.js'
 import magicCheckoutRouter from './routes/magicCheckout.js'
+import razorpayPromotionsRouter from './routes/razorpayPromotions.js'
 import analyticsRouter from './routes/analytics.js'
 import adminProductMediaRouter from './routes/adminProductMedia.js'
 import courierWebhookRouter from './routes/courierWebhook.js'
@@ -85,6 +86,7 @@ app.use('/api', authRouter)
 app.use('/api', accountRouter)
 app.use('/api', paymentsRouter)
 app.use('/api', magicCheckoutRouter)
+app.use('/api', razorpayPromotionsRouter)
 app.use('/api', passportRouter)
 app.use('/api', instagramRouter)
 app.use('/api', analyticsRouter)
