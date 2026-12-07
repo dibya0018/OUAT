@@ -59,8 +59,8 @@ export default function App() {
         <Route path="kitchen-storage" element={<CollectionPage />} />
         <Route path="jewellery" element={<CollectionPage />} />
         <Route path="product/:slug" element={<ProductPage />} />
-        <Route path="story" element={<StoryPage />} />
-        <Route path="about" element={<Navigate to="/story" replace />} />
+        <Route path="about" element={<StoryPage />} />
+        <Route path="story" element={<Navigate to="/about" replace />} />
         <Route path="impact" element={<ImpactPage />} />
         <Route path="gifting-b2b" element={<B2BPage />} />
         <Route path="login" element={<LoginPage />} />

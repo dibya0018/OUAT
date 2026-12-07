@@ -88,7 +88,7 @@ export default function KitchenEditorialLayout({ collection, products, loading, 
               {story.title}
             </h2>
             {story.body && <p className="mt-5 max-w-2xl text-ink-soft">{story.body}</p>}
-            <Link to="/story" className="link-underline mt-6 inline-block text-sm text-primary">
+            <Link to="/about" className="link-underline mt-6 inline-block text-sm text-primary">
               Read our story
             </Link>
           </div>

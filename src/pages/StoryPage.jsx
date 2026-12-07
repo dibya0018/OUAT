@@ -80,7 +80,7 @@ function StoryFilm({ src, poster, alt }) {
 export default function StoryPage() {
   return (
     <>
-      <Seo {...PAGE_META.story} path="/story" />
+      <Seo {...PAGE_META.story} path="/about" />
 
       {/* Intro */}
       <section className="section-white pb-20 pt-8 md:pb-32 md:pt-12">

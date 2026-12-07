@@ -53,7 +53,7 @@ export const IMPACT_PER_KG = [
 export const NAV_LINKS = [
   { to: '/', label: 'Home' },
   { to: '/shop', label: 'Shop' },
-  { to: '/story', label: 'Our Story' },
+  { to: '/about', label: 'Our Story' },
   { to: '/impact', label: 'Impact' },
   { to: '/gifting-b2b', label: 'Gifting & B2B' },
   { to: '/contact', label: 'Contact' },

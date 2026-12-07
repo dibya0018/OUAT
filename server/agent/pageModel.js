@@ -88,7 +88,7 @@ async function homePage(siteUrl) {
       {
         heading: 'About us',
         text: [PAGE_META.story.description],
-        items: [{ label: 'Our story', href: '/story' }],
+        items: [{ label: 'Our story', href: '/about' }],
       },
       {
         heading: 'Our impact',
@@ -202,7 +202,7 @@ async function productPage(siteUrl, slug) {
 
 function storyPage(siteUrl) {
   const meta = PAGE_META.story
-  return staticPage('story', '/story', {
+  return staticPage('story', '/about', {
     h1: `About ${BRAND.name}: our story`,
     intro: [meta.description, 'Giving discarded bottles a new life through thoughtful design and creative upcycling.'],
     sections: [
@@ -224,7 +224,7 @@ function storyPage(siteUrl) {
       },
     ],
     jsonLd: graph(
-      webPageNode(siteUrl, { path: '/story', name: fullTitle(meta.title), description: meta.description, type: 'AboutPage', about: { '@id': organizationId(siteUrl) } }),
+      webPageNode(siteUrl, { path: '/about', name: fullTitle(meta.title), description: meta.description, type: 'AboutPage', about: { '@id': organizationId(siteUrl) } }),
       organizationNode(siteUrl),
     ),
   })
@@ -238,7 +238,7 @@ function impactPage(siteUrl) {
     sections: [
       { heading: 'In numbers', items: IMPACT_FACTS.map((f) => ({ label: `${f.value}: ${f.label}` })) },
       { heading: 'For every 1 kg of upcycled glass', items: IMPACT_PER_KG.map((f) => ({ label: `${f.value} ${f.label}` })) },
-      { heading: 'Keep reading', items: [{ label: 'Our story', href: '/story' }, { label: 'Shop the collection', href: '/shop' }] },
+      { heading: 'Keep reading', items: [{ label: 'Our story', href: '/about' }, { label: 'Shop the collection', href: '/shop' }] },
     ],
     jsonLd: graph(webPageNode(siteUrl, { path: '/impact', name: fullTitle(meta.title), description: meta.description })),
   })
@@ -345,7 +345,7 @@ export function notFoundPage(path) {
 const STATIC_PAGES = {
   '/': homePage,
   '/shop': shopPage,
-  '/story': storyPage,
+  '/about': storyPage,
   '/impact': impactPage,
   '/gifting-b2b': b2bPage,
   '/contact': contactPage,
@@ -368,7 +368,7 @@ export async function resolvePage(rawPath, siteUrl) {
   if (STATIC_PAGES[path]) return found(await STATIC_PAGES[path](siteUrl))
   if (COLLECTION_BY_PATH[path]) return found(await collectionPage(siteUrl, COLLECTION_BY_PATH[path]))
   if (UTILITY_PAGES[path]) return found(utilityPage(path, UTILITY_PAGES[path]))
-  if (path === '/about') return { status: 301, redirect: '/story' }
+  if (path === '/story') return { status: 301, redirect: '/about' }
   if (segments[0] === 'admin') return { status: 200, appOnly: true }
 
   if (segments.length === 2) {

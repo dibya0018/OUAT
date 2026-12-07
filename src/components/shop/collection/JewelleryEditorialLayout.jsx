@@ -133,7 +133,7 @@ export default function JewelleryEditorialLayout({ collection, products, loading
                   {gift.title}. <span className="text-ink-soft">{gift.text}</span>
                 </p>
               )}
-              <Link to="/story" className="link-underline mt-8 inline-block text-sm text-accent">
+              <Link to="/about" className="link-underline mt-8 inline-block text-sm text-accent">
                 Read our story
               </Link>
             </div>

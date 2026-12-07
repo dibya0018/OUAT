@@ -3,9 +3,9 @@ import { Link } from 'react-router-dom'
 import { Marquee } from '../home/kit'
 
 const ITEMS = [
-  { label: 'Handcrafted in Goa', href: '/story' },
-  { label: 'Reclaimed glass, never remelted', href: '/story' },
-  { label: 'Women-led studio', href: '/story' },
+  { label: 'Handcrafted in Goa', href: '/about' },
+  { label: 'Reclaimed glass, never remelted', href: '/about' },
+  { label: 'Women-led studio', href: '/about' },
   { label: 'Ships across India', href: '/shop' },
   { label: 'Plastic-free packaging', href: '/shop' },
 ]

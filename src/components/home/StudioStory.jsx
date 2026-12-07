@@ -68,7 +68,7 @@ export default function StudioStory() {
             </FadeUp>
 
             <FadeUp delay={180} className="mt-10 md:mt-12">
-              <ArrowLink to="/story">Meet the studio</ArrowLink>
+              <ArrowLink to="/about">Meet the studio</ArrowLink>
             </FadeUp>
           </div>
         </div>

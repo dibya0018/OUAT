@@ -72,7 +72,7 @@ function contentHtml(page) {
     esc(BRAND.location),
   ].join(' · ')
   const company = [
-    link('/story', 'About us'),
+    link('/about', 'About us'),
     link('/contact', 'Contact'),
     ...POLICY_LINKS.map((l) => link(l.to, policyLabel(l))),
   ].join(' · ')

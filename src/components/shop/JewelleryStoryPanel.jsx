@@ -19,7 +19,7 @@ export default function JewelleryStoryPanel() {
               Our glassware leaves beautiful offcuts. We tumble them smooth, like sea glass, and set each piece in
               brass by hand. No two fragments match; that is the point.
             </p>
-            <Link to="/story" className="link-underline mt-8 inline-block text-sm text-primary">
+            <Link to="/about" className="link-underline mt-8 inline-block text-sm text-primary">
               Read our story
             </Link>
           </div>

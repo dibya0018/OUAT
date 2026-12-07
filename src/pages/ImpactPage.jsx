@@ -206,7 +206,7 @@ export default function ImpactPage() {
               <Button to="/shop" variant="solid">
                 Shop the collection
               </Button>
-              <Button to="/story" variant="outline">
+              <Button to="/about" variant="outline">
                 Read our story
               </Button>
             </div>

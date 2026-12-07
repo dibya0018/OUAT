@@ -8,7 +8,7 @@ export default function CollectionStoryPanel({
   image,
   imageAlt,
   imagePosition,
-  storyLink = '/story',
+  storyLink = '/about',
   reverse = false,
   textClass = 'bg-cream',
 }) {

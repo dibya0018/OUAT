@@ -27,7 +27,7 @@ export const COLLECTION_EDITORIAL = {
     },
     heroOnDark: false,
     heroPrimaryCta: { label: 'Discover the collection', href: '#collection-pieces' },
-    heroSecondaryCta: { label: 'Our story', to: '/story' },
+    heroSecondaryCta: { label: 'Our story', to: '/about' },
     primaryButtonClass:
       'whitespace-nowrap border-primary bg-white/40 px-8 text-primary backdrop-blur-[2px] hover:border-primary hover:bg-primary hover:text-cream',
     trust: {
@@ -111,7 +111,7 @@ export const COLLECTION_EDITORIAL = {
     },
     heroOnDark: true,
     heroPrimaryCta: { label: 'Discover the collection', href: '#collection-pieces' },
-    heroSecondaryCta: { label: 'Our story', to: '/story' },
+    heroSecondaryCta: { label: 'Our story', to: '/about' },
     primaryButtonClass:
       'whitespace-nowrap border-cream bg-cream/10 px-8 text-cream backdrop-blur-[2px] hover:border-cream hover:bg-cream hover:text-primary',
     secondaryButtonClass: 'justify-center text-cream/90 hover:text-cream sm:justify-start',
@@ -282,7 +282,7 @@ export const COLLECTION_EDITORIAL = {
     },
     heroOnDark: false,
     heroPrimaryCta: { label: 'Discover the collection', href: '#jewellery-pieces' },
-    heroSecondaryCta: { label: 'Our story', to: '/story' },
+    heroSecondaryCta: { label: 'Our story', to: '/about' },
     primaryButtonClass:
       'whitespace-nowrap border-accent bg-white/40 px-8 text-accent backdrop-blur-[2px] hover:border-accent hover:bg-accent hover:text-cream',
     trust: {

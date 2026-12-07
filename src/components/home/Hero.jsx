@@ -206,7 +206,7 @@ export default function Hero() {
               <Button to="/shop" variant="solid">
                 Shop the collection
               </Button>
-              <Button to="/story" variant="outline">
+              <Button to="/about" variant="outline">
                 Our story
               </Button>
             </div>

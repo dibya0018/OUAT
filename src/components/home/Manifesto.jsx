@@ -67,7 +67,7 @@ export default function Manifesto() {
               <span className="block">A women-led studio in Goa.</span>
               <span className="block">Founded January 2022.</span>
             </p>
-            <ArrowLink to="/story" className="mt-6">
+            <ArrowLink to="/about" className="mt-6">
               Read our story
             </ArrowLink>
           </FadeUp>
