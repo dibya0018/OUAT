@@ -18,6 +18,9 @@ import adminProductMediaRouter from './routes/adminProductMedia.js'
 import courierWebhookRouter from './routes/courierWebhook.js'
 import passportRouter from './routes/passport.js'
 import instagramRouter from './routes/instagram.js'
+import discoveryRouter from './agent/discovery.js'
+import mcpRouter from './agent/mcp.js'
+import { createPageHandler } from './agent/pages.js'
 import { optionalAuth } from './middleware/auth.js'
 import { retryInterruptedOrderEmails } from './lib/orderEmails.js'
 import { securityHeaders, trustProxySetting } from './lib/securityHeaders.js'
@@ -33,6 +36,11 @@ app.disable('x-powered-by')
 app.set('trust proxy', trustProxySetting())
 app.use(securityHeaders)
 const port = Number(process.env.PORT || 3001)
+
+// For AI agents and crawlers: /llms.txt, /sitemap.xml, the MCP server card and the read-only MCP
+// server at /mcp. Before cors(): these are public and answer any origin.
+app.use(discoveryRouter)
+app.use(mcpRouter)
 
 const corsOrigin = process.env.CORS_ORIGIN || 'http://localhost:5173'
 app.use(cors({ origin: corsOrigin.split(',').map((s) => s.trim()) }))
@@ -109,10 +117,9 @@ function preferWebp(req, res, next) {
 function attachDistClient() {
   app.use(preferWebp)
   app.use(express.static(distDir, { index: false }))
-  app.get('*', (req, res, next) => {
-    if (req.path.startsWith('/api') || req.path.startsWith('/uploads')) return next()
-    res.sendFile(clientIndex, (err) => (err ? next(err) : undefined))
-  })
+  // Every page: real status code, head tags and content in the HTML, Markdown on request.
+  let shell
+  app.use(createPageHandler({ getShell: async () => (shell ??= await fs.promises.readFile(clientIndex, 'utf8')) }))
   clientMode = 'dist'
 }
 
@@ -142,9 +149,16 @@ async function attachClientServing() {
       viteDevServer = await createServer({
         configFile: path.join(__dirname, '../vite.config.js'),
         server: { middlewareMode: true },
-        appType: 'spa',
+        // 'custom': pages are served by the page handler below, as in production.
+        appType: 'custom',
       })
       app.use(viteDevServer.middlewares)
+      const sourceIndex = path.join(__dirname, '../index.html')
+      app.use(
+        createPageHandler({
+          getShell: async (url) => viteDevServer.transformIndexHtml(url, await fs.promises.readFile(sourceIndex, 'utf8')),
+        }),
+      )
       clientMode = 'vite-dev'
       return
     } catch (err) {

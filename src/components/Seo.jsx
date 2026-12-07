@@ -1,5 +1,17 @@
+import { useEffect } from 'react'
 import { Helmet } from 'react-helmet-async'
 import { SITE } from '../lib/site'
+
+/**
+ * The server sends each page with its own copy of these head tags, marked data-rh, for agents that
+ * don't run JavaScript (server/agent/render.js). With React 19, Helmet adds its own tags rather than
+ * taking those over, so once it has, remove the server's: they describe only the first URL visited.
+ */
+function useDropServerHeadTags() {
+  useEffect(() => {
+    document.head.querySelectorAll('[data-rh]').forEach((el) => el.remove())
+  }, [])
+}
 
 /**
  * Per-page metadata: title, description, canonical, Open Graph / Twitter,
@@ -17,6 +29,7 @@ export default function Seo({
   const fullTitle = title ? `${title} | ${SITE.name}` : `${SITE.name} | ${SITE.longName}`
   const url = `${SITE.url}${path}`
   const imageUrl = image.startsWith('http') ? image : `${SITE.url}${image}`
+  useDropServerHeadTags()
 
   return (
     <Helmet>

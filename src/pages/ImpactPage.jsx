@@ -1,4 +1,5 @@
 import Seo from '../components/Seo'
+import { PAGE_META } from '../lib/pageMeta'
 import Container from '../components/ui/Container'
 import SectionHeading from '../components/ui/SectionHeading'
 import EditorialTitle from '../components/ui/EditorialTitle'
@@ -83,11 +84,7 @@ const VALUES = [
 export default function ImpactPage() {
   return (
     <>
-      <Seo
-        title="Our Impact"
-        description="Every O.U.A.T. piece starts as a discarded glass bottle. 6,000+ bottles rescued in Goa and upcycled by hand with a low-impact, women-led, cruelty-free process."
-        path="/impact"
-      />
+      <Seo {...PAGE_META.impact} path="/impact" />
 
       {/* Intro */}
       <section className="section-white pb-16 pt-10 md:pb-24 md:pt-16">

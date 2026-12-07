@@ -1,5 +1,6 @@
 import { useCallback } from 'react'
 import Seo from '../components/Seo'
+import { PAGE_META } from '../lib/pageMeta'
 import Container from '../components/ui/Container'
 import Button from '../components/ui/Button'
 import FormField from '../components/ui/FormField'
@@ -18,11 +19,7 @@ export default function ContactPage() {
 
   return (
     <>
-      <Seo
-        title="Contact"
-        description="Questions about a piece, an order or a collaboration? Write to the O.U.A.T. studio in Goa."
-        path="/contact"
-      />
+      <Seo {...PAGE_META.contact} path="/contact" />
 
       <section className="section-white pb-20 pt-10 md:pb-28 md:pt-16">
         <Container>

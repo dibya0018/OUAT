@@ -29,6 +29,7 @@ import { collectionLabel, getCollectionPath } from '../lib/collections'
 import { stockState } from '../lib/collectionUi'
 import { defaultOption, offerFor, packOptions } from '../lib/productOffer'
 import { SITE } from '../lib/site'
+import { productJsonLd } from '../lib/structuredData'
 import { PRODUCT_FAQ } from '../data/productFaq'
 
 /**
@@ -139,31 +140,7 @@ function ProductDetail({ product, collection, related }) {
     openCheckout({ lines: [line], clearCartAfter: false })
   }
 
-  const jsonLd = {
-    '@context': 'https://schema.org',
-    '@type': 'Product',
-    name: product.name,
-    description: product.shortStory,
-    sku: product.id,
-    brand: { '@type': 'Brand', name: `${SITE.name} ${SITE.longName}` },
-    image: product.images.filter((i) => i.src).map((i) => i.src),
-    material: product.details.material,
-    offers: {
-      '@type': 'Offer',
-      url: `${SITE.url}/product/${product.slug}`,
-      priceCurrency: 'INR',
-      price: offer.price,
-      availability: soldOut ? 'https://schema.org/OutOfStock' : 'https://schema.org/InStock',
-      itemCondition: 'https://schema.org/NewCondition',
-    },
-    ...(reviewSummary.count > 0 && {
-      aggregateRating: {
-        '@type': 'AggregateRating',
-        ratingValue: reviewSummary.average,
-        reviewCount: reviewSummary.count,
-      },
-    }),
-  }
+  const jsonLd = productJsonLd(SITE.url, { product, price: offer.price, inStock: !soldOut, rating: reviewSummary })
 
   const isJewellery = collection?.slug === 'jewellery'
   const isCandle =

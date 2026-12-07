@@ -12,6 +12,11 @@ export default defineConfig({
       '/api': { target: 'http://localhost:3001', changeOrigin: true },
       // Uploaded product photos are served (or fetched from MEDIA_BASE_URL) by the API server.
       '/uploads': { target: 'http://localhost:3001' },
+      // Files for AI agents and crawlers, and the MCP server (server/agent/).
+      '/llms.txt': { target: 'http://localhost:3001' },
+      '/sitemap.xml': { target: 'http://localhost:3001' },
+      '/.well-known': { target: 'http://localhost:3001' },
+      '^/mcp(/|$)': { target: 'http://localhost:3001' },
     },
   },
   build: {

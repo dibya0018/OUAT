@@ -1,6 +1,11 @@
+# Content signals (https://contentsignals.org): how content on this site may be used.
+#   search   = yes: build a search index and show links and snippets
+#   ai-input = yes: use pages to answer a question in real time (AI search, shopping agents)
+#   ai-train = no:  don't train or fine-tune AI models on this content
 User-agent: *
+Content-Signal: search=yes, ai-input=yes, ai-train=no
 Allow: /
 Disallow: /cart
 Disallow: /checkout
 
-Sitemap: https://ouat.in/sitemap.xml
+Sitemap: https://ouatworld.com/sitemap.xml

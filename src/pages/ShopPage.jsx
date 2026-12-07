@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import Seo from '../components/Seo'
+import { PAGE_META } from '../lib/pageMeta'
 import ShopCatalog from '../components/shop/ShopCatalog'
 import { getCollections, getProducts } from '../services/productService'
 
@@ -32,11 +33,7 @@ export default function ShopPage() {
 
   return (
     <>
-      <Seo
-        title="Shop"
-        description="Glassware, candles, kitchen pieces and jewellery made from reclaimed bottles. Handcrafted by local artisans in Goa."
-        path="/shop"
-      />
+      <Seo {...PAGE_META.shop} path="/shop" />
       <ShopCatalog
         collection={null}
         activeSlug={null}

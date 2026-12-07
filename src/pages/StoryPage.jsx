@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import Seo from '../components/Seo'
+import { PAGE_META } from '../lib/pageMeta'
 import Container from '../components/ui/Container'
 import SectionHeading from '../components/ui/SectionHeading'
 import ImagePlaceholder from '../components/ui/ImagePlaceholder'
@@ -79,11 +80,7 @@ function StoryFilm({ src, poster, alt }) {
 export default function StoryPage() {
   return (
     <>
-      <Seo
-        title="Our Story"
-        description="O.U.A.T. is a women-led studio in Goa founded by Atika Gaur. We collect bottles after their first life and reshape them by hand into glassware, candles and objects worth keeping."
-        path="/story"
-      />
+      <Seo {...PAGE_META.story} path="/story" />
 
       {/* Intro */}
       <section className="section-white pb-20 pt-8 md:pb-32 md:pt-12">

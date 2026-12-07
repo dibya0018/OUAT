@@ -116,6 +116,25 @@ async function fetchProductList(options) {
   return list
 }
 
+/** Every active product, featured first (server-rendered pages, llms.txt, sitemap, MCP server). */
+export function listActiveProducts() {
+  return fetchProductList(parseListQuery({}))
+}
+
+/** One product by slug, or null when there is none (or it is hidden, unless includeInactive). */
+export async function fetchProductBySlug(slug, { includeInactive = false } = {}) {
+  const rows = await callProcedure('sp_product_by_slug', { p_slug: slug })
+  if (!rows.length) return null
+  const [product] = await productsWithImages(rows)
+  if (!product.active && !includeInactive) return null
+  return product
+}
+
+export async function fetchCollections() {
+  const rows = await callProcedure('sp_collections_list')
+  return rows.map(mapCollection)
+}
+
 async function fetchProductById(id, { includeInactive = false } = {}) {
   const rows = await callProcedure('sp_product_by_id', { p_id: id })
   if (!rows.length) return null
@@ -205,12 +224,10 @@ router.post('/products/:id/reviews', async (req, res, next) => {
 
 router.get('/products/:slug', async (req, res, next) => {
   try {
-    const rows = await callProcedure('sp_product_by_slug', { p_slug: req.params.slug })
-    if (!rows.length) return res.status(404).json({ error: 'Not found' })
-    const [product] = await productsWithImages(rows)
-    if (!product.active && req.query.includeInactive !== '1') {
-      return res.status(404).json({ error: 'Not found' })
-    }
+    const product = await fetchProductBySlug(req.params.slug, {
+      includeInactive: req.query.includeInactive === '1',
+    })
+    if (!product) return res.status(404).json({ error: 'Not found' })
     res.json(product)
   } catch (err) {
     next(err)
@@ -219,8 +236,7 @@ router.get('/products/:slug', async (req, res, next) => {
 
 router.get('/collections', async (_req, res, next) => {
   try {
-    const rows = await callProcedure('sp_collections_list')
-    res.json(rows.map(mapCollection))
+    res.json(await fetchCollections())
   } catch (err) {
     next(err)
   }

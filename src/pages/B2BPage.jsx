@@ -1,5 +1,6 @@
 import { useCallback } from 'react'
 import Seo from '../components/Seo'
+import { PAGE_META } from '../lib/pageMeta'
 import Container from '../components/ui/Container'
 import EditorialTitle from '../components/ui/EditorialTitle'
 import Icon from '../components/ui/Icon'
@@ -26,11 +27,7 @@ export default function B2BPage() {
 
   return (
     <>
-      <Seo
-        title="Gifting & B2B"
-        description="Sustainable corporate gifting: upcycled glass gift boxes for employee appreciation, client and partner gifting, festive occasions and brand promotions. Made in Goa."
-        path="/gifting-b2b"
-      />
+      <Seo {...PAGE_META.b2b} path="/gifting-b2b" />
 
       <section className="section-white pb-20 pt-10 md:pb-28 md:pt-16">
         <Container>

@@ -585,3 +585,11 @@ img:not([data-loaded]):not([data-no-skeleton]):not([src$='.svg']) {
     animation: none;
   }
 }
+
+/* The server puts a plain copy of each page inside #root for agents and visitors without JavaScript
+   (server/agent/render.js). React replaces it when it starts; until then, hide it so it doesn't flash. */
+@media (scripting: enabled) {
+  #ssr {
+    display: none;
+  }
+}
