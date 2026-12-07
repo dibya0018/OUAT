@@ -12,6 +12,7 @@ import authRouter from './routes/auth.js'
 import accountRouter from './routes/account.js'
 import adminRouter from './routes/admin.js'
 import paymentsRouter from './routes/payments.js'
+import magicCheckoutRouter from './routes/magicCheckout.js'
 import analyticsRouter from './routes/analytics.js'
 import adminProductMediaRouter from './routes/adminProductMedia.js'
 import courierWebhookRouter from './routes/courierWebhook.js'
@@ -39,7 +40,13 @@ app.use(cors({ origin: corsOrigin.split(',').map((s) => s.trim()) }))
 app.use('/api', courierWebhookRouter)
 app.use(optionalAuth)
 // Product image routes carry base64 uploads and parse their own (larger) body.
-const jsonBody = express.json({ limit: '256kb' })
+// rawBody is kept for webhooks that sign the exact bytes (Razorpay shipping-info).
+const jsonBody = express.json({
+  limit: '256kb',
+  verify: (req, _res, buf) => {
+    req.rawBody = buf
+  },
+})
 const IMAGE_UPLOAD_PATH = /^\/api\/admin\/products\/[^/]+\/images(\/|$)/
 app.use((req, res, next) => (IMAGE_UPLOAD_PATH.test(req.path) ? next() : jsonBody(req, res, next)))
 // Admin-uploaded photos: served from UPLOAD_DIR (outside the app on the live server, so deploys keep them).
@@ -69,6 +76,7 @@ app.use('/api', formsRouter)
 app.use('/api', authRouter)
 app.use('/api', accountRouter)
 app.use('/api', paymentsRouter)
+app.use('/api', magicCheckoutRouter)
 app.use('/api', passportRouter)
 app.use('/api', instagramRouter)
 app.use('/api', analyticsRouter)
