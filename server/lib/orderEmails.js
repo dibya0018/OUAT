@@ -70,6 +70,9 @@ export async function loadOrderForEmail(orderId) {
   }))
   const subtotal = items.reduce((s, i) => s + i.lineTotal, 0)
   const total = Number(o.total)
+  // Fees charged through Razorpay Magic Checkout (rupees); 0 for the site's own checkout.
+  const shippingFee = Math.max(0, Number(shipping.shippingFee) || 0)
+  const codFee = Math.max(0, Number(shipping.codFee) || 0)
   const isCod = o.payment_method === 'cod'
   // A coupon can bring the total to ₹0: nothing to collect or pay.
   const isFree = total <= 0
@@ -89,8 +92,11 @@ export async function loadOrderForEmail(orderId) {
     dateLabel: formatDate(o.created_at),
     items,
     subtotal,
-    discount: Math.max(0, subtotal - total),
+    discount: Math.max(0, subtotal + shippingFee + codFee - total),
     couponCode: shipping.couponCode ?? null,
+    shippingFee,
+    codFee,
+    shippingLabel: shippingFee > 0 ? inr(shippingFee) : 'Free',
     total,
     giftNote: shipping.giftNote ?? '',
     giftItems: Array.isArray(shipping.giftItems) ? shipping.giftItems : [],
@@ -214,7 +220,8 @@ export function renderConfirmationEmail(order) {
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:10px;">
       ${totalRow('Subtotal', inr(order.subtotal))}
       ${order.discount > 0 ? totalRow(`Coupon${order.couponCode ? ` <span style="font-family:${MONO};">${esc(order.couponCode)}</span>` : ''}`, `&minus;${inr(order.discount)}`) : ''}
-      ${totalRow('Shipping', 'Free')}
+      ${totalRow('Shipping', order.shippingLabel)}
+      ${order.codFee > 0 ? totalRow('Cash on delivery fee', inr(order.codFee)) : ''}
       ${totalRow(totalLabel, inr(order.total), true)}
     </table>
     <p style="margin:10px 0 0;font-family:${SANS};font-size:12px;line-height:18px;color:${C.muted};">${payLine} Prices include all taxes. A PDF copy of this invoice is attached.</p>
@@ -249,7 +256,8 @@ export function renderConfirmationEmail(order) {
     '',
     `Subtotal: ${inr(order.subtotal)}`,
     ...(order.discount > 0 ? [`Coupon ${order.couponCode ?? ''}: -${inr(order.discount)}`] : []),
-    'Shipping: Free',
+    `Shipping: ${order.shippingLabel}`,
+    ...(order.codFee > 0 ? [`Cash on delivery fee: ${inr(order.codFee)}`] : []),
     `${totalLabel}: ${inr(order.total)}`,
     ...(order.isFree ? ['Your coupon covers the full amount, so there is nothing to pay.'] : []),
     '',
@@ -418,6 +426,15 @@ export function renderOwnerEmail(order) {
           ? `<tr><td style="padding:3px 0;font-family:${SANS};font-size:14px;color:${C.ink};">Coupon${order.couponCode ? ` <span style="font-family:${MONO};">${esc(order.couponCode)}</span>` : ''}</td><td align="right" style="padding:3px 0;font-family:${SANS};font-size:14px;color:${C.ink};white-space:nowrap;">&minus;${inr(order.discount)}</td></tr>`
           : ''
       }
+      ${[
+        ...(order.shippingFee > 0 ? [['Shipping', inr(order.shippingFee)]] : []),
+        ...(order.codFee > 0 ? [['Cash on delivery fee', inr(order.codFee)]] : []),
+      ]
+        .map(
+          ([name, value]) =>
+            `<tr><td style="padding:3px 0;font-family:${SANS};font-size:14px;color:${C.ink};">${name}</td><td align="right" style="padding:3px 0;font-family:${SANS};font-size:14px;color:${C.ink};white-space:nowrap;">${value}</td></tr>`,
+        )
+        .join('')}
       <tr><td style="padding:3px 0;font-family:${SANS};font-size:16px;font-weight:bold;color:${C.green};">${totalLabel}</td><td align="right" style="padding:3px 0;font-family:${SANS};font-size:16px;font-weight:bold;color:${C.green};white-space:nowrap;">${inr(order.total)}</td></tr>
     </table>
 
@@ -441,6 +458,8 @@ export function renderOwnerEmail(order) {
     '',
     ...order.items.map((i) => `${i.name}  ${i.qty} x ${inr(i.unitPrice)} = ${inr(i.lineTotal)}`),
     ...(order.discount > 0 ? [`Coupon ${order.couponCode ?? ''}: -${inr(order.discount)}`] : []),
+    ...(order.shippingFee > 0 ? [`Shipping: ${inr(order.shippingFee)}`] : []),
+    ...(order.codFee > 0 ? [`Cash on delivery fee: ${inr(order.codFee)}`] : []),
     `${totalLabel}: ${inr(order.total)}`,
     '',
     'Ship to:',

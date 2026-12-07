@@ -6,6 +6,7 @@ import { IconSettings } from '../components/AdminIcons'
 export default function AdminSettingsPage() {
   const [settings, setSettings] = useState(null)
   const [codEnabled, setCodEnabled] = useState(true)
+  const [magicCheckout, setMagicCheckout] = useState(false)
   const [keyId, setKeyId] = useState('')
   const [keySecret, setKeySecret] = useState('')
   const [saving, setSaving] = useState(false)
@@ -16,6 +17,7 @@ export default function AdminSettingsPage() {
       const res = await fetchSettings()
       setSettings(res.settings)
       setCodEnabled(res.settings?.codEnabled ?? true)
+      setMagicCheckout(res.settings?.magicCheckoutEnabled ?? false)
       setKeyId(res.settings?.razorpayKeyId ?? '')
     } catch {
       setSettings(null)
@@ -33,6 +35,7 @@ export default function AdminSettingsPage() {
     try {
       await saveSettings({
         codEnabled,
+        magicCheckoutEnabled: magicCheckout,
         razorpayKeyId: keyId,
         razorpayKeySecret: keySecret || undefined,
       })
@@ -73,6 +76,30 @@ export default function AdminSettingsPage() {
         </div>
         {codEnabled && (
           <p className="mt-3 text-sm text-green-400">✓ COD is ON — available at checkout when cities allow it.</p>
+        )}
+
+        <div className="mt-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <p className="font-medium">Razorpay Magic Checkout</p>
+            <p className="mt-1 text-sm text-admin-muted">
+              When enabled, checkout opens Razorpay&apos;s Magic Checkout, which asks for the phone, address,
+              coupon and payment (UPI, cards or cash on delivery) itself. Turn on only after Magic Checkout is
+              enabled on your Razorpay account and its shipping, coupon and webhook settings are saved.
+            </p>
+          </div>
+          <button
+            type="button"
+            className={`admin-btn-ghost shrink-0 ${magicCheckout ? 'border-green-500/50 text-green-400' : ''}`}
+            onClick={() => setMagicCheckout((v) => !v)}
+          >
+            {magicCheckout ? 'Enabled' : 'Disabled'}
+          </button>
+        </div>
+        {magicCheckout && (
+          <p className="mt-3 text-sm text-green-400">
+            ✓ Magic Checkout is ON. Cash on delivery there follows the COD switch above and Delhivery&apos;s pincode
+            check.
+          </p>
         )}
 
         <hr className="my-8 border-admin-border" />

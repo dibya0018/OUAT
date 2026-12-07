@@ -10,7 +10,7 @@ function orderNumber() {
 }
 
 /** Whether the checkout email already belongs to an account (decides sign in vs register after a guest order). */
-async function emailHasAccount(email) {
+export async function emailHasAccount(email) {
   const value = String(email ?? '').trim().toLowerCase()
   if (!value) return false
   const rows = await query('SELECT user_id FROM users WHERE email = :email LIMIT 1', { email: value })
@@ -197,7 +197,7 @@ export async function applyCoupon(code, subtotal) {
   }
 }
 
-async function insertOrderRecord({
+export async function insertOrderRecord({
   userId,
   customer,
   shipping,
@@ -368,6 +368,13 @@ export async function completeRazorpayPayment({ orderId, razorpayOrderId, razorp
   if (order.razorpay_order_id && order.razorpay_order_id !== razorpayOrderId) {
     const err = new Error('Order mismatch')
     err.code = 'ORDER_MISMATCH'
+    throw err
+  }
+  // Magic Checkout orders take their address, coupon and amount from Razorpay: they are confirmed by
+  // POST /api/payments/razorpay/magic/confirm or the webhook, never here.
+  if (parseJson(order.shipping_json, {})?.magicCheckout) {
+    const err = new Error('This order is confirmed through Magic Checkout')
+    err.code = 'MAGIC_ORDER'
     throw err
   }
 
