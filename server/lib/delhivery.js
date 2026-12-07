@@ -238,7 +238,8 @@ export async function shipOrder(orderId) {
 
   if (!state.awb) {
     const service = await checkServiceability(shipping.pincode)
-    const cod = order.payment_method === 'cod'
+    // A ₹0 order (coupon covers it) has nothing to collect: ship it as prepaid.
+    const cod = order.payment_method === 'cod' && Number(order.total) > 0
     if (!service.serviceable || (cod && !service.cod) || (!cod && !service.prepaid)) {
       const why = service.embargo ? 'is temporarily embargoed' : cod && service.prepaid ? 'is prepaid-only' : 'is not serviceable'
       throw apiError(`Delhivery: pincode ${service.pincode} ${why}`, 'NOT_SERVICEABLE')

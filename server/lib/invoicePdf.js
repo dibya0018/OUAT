@@ -81,7 +81,11 @@ export function renderInvoicePdf(order) {
     totalRow('Subtotal', money(order.subtotal))
     if (order.discount > 0) totalRow(`Coupon ${order.couponCode ?? ''}`.trim(), `- ${money(order.discount)}`)
     totalRow('Shipping', 'Free')
-    totalRow(order.paymentMethod === 'cod' ? 'Total (pay on delivery)' : 'Total paid', money(order.total), true)
+    totalRow(
+      order.isFree ? 'Total (nothing to pay)' : order.paymentMethod === 'cod' ? 'Total (pay on delivery)' : 'Total paid',
+      money(order.total),
+      true,
+    )
 
     if (order.razorpayPaymentId) {
       y += 4

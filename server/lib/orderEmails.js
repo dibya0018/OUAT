@@ -71,6 +71,8 @@ export async function loadOrderForEmail(orderId) {
   const subtotal = items.reduce((s, i) => s + i.lineTotal, 0)
   const total = Number(o.total)
   const isCod = o.payment_method === 'cod'
+  // A coupon can bring the total to ₹0: nothing to collect or pay.
+  const isFree = total <= 0
   return {
     id: o.id,
     orderNumber: o.order_number,
@@ -79,7 +81,8 @@ export async function loadOrderForEmail(orderId) {
     customerPhone: o.customer_phone ?? '',
     status: o.status,
     paymentMethod: o.payment_method,
-    paymentLabel: isCod ? 'Cash on delivery' : 'Paid online (Razorpay)',
+    paymentLabel: isFree ? 'Nothing to pay (coupon)' : isCod ? 'Cash on delivery' : 'Paid online (Razorpay)',
+    isFree,
     razorpayPaymentId: o.razorpay_payment_id ?? null,
     isConfirmed: isCod || Boolean(o.razorpay_payment_id),
     createdAt: o.created_at,
@@ -187,8 +190,11 @@ export function renderConfirmationEmail(order) {
     <td align="right" style="padding:4px 0;font-family:${SANS};font-size:${strong ? 16 : 14}px;color:${strong ? C.green : C.ink};${strong ? 'font-weight:bold;' : ''}white-space:nowrap;">${v}</td>
   </tr>`
 
-  const isCod = order.paymentMethod === 'cod'
-  const payLine = isCod
+  const isCod = order.paymentMethod === 'cod' && !order.isFree
+  const totalLabel = order.isFree ? 'Total to pay' : isCod ? 'Total to pay on delivery' : 'Total paid'
+  const payLine = order.isFree
+    ? 'Your coupon covers the full amount, so there is nothing to pay.'
+    : isCod
     ? `Cash on delivery. Please keep ${inr(order.total)} ready when your parcel arrives.`
     : `Paid online via Razorpay${order.razorpayPaymentId ? ` (payment ID ${esc(order.razorpayPaymentId)})` : ''}.`
 
@@ -209,7 +215,7 @@ export function renderConfirmationEmail(order) {
       ${totalRow('Subtotal', inr(order.subtotal))}
       ${order.discount > 0 ? totalRow(`Coupon${order.couponCode ? ` <span style="font-family:${MONO};">${esc(order.couponCode)}</span>` : ''}`, `&minus;${inr(order.discount)}`) : ''}
       ${totalRow('Shipping', 'Free')}
-      ${totalRow(isCod ? 'Total to pay on delivery' : 'Total paid', inr(order.total), true)}
+      ${totalRow(totalLabel, inr(order.total), true)}
     </table>
     <p style="margin:10px 0 0;font-family:${SANS};font-size:12px;line-height:18px;color:${C.muted};">${payLine} Prices include all taxes. A PDF copy of this invoice is attached.</p>
 
@@ -228,7 +234,7 @@ export function renderConfirmationEmail(order) {
 
   const html = shell({
     title: `Order ${order.orderNumber} confirmed`,
-    preheader: `Order ${order.orderNumber} is confirmed. Total ${inr(order.total)}. Invoice attached.`,
+    preheader: `Order ${order.orderNumber} is confirmed. ${order.isFree ? 'Nothing to pay' : `Total ${inr(order.total)}`}. Invoice attached.`,
     body,
   })
 
@@ -244,7 +250,8 @@ export function renderConfirmationEmail(order) {
     `Subtotal: ${inr(order.subtotal)}`,
     ...(order.discount > 0 ? [`Coupon ${order.couponCode ?? ''}: -${inr(order.discount)}`] : []),
     'Shipping: Free',
-    `${isCod ? 'Total to pay on delivery' : 'Total paid'}: ${inr(order.total)}`,
+    `${totalLabel}: ${inr(order.total)}`,
+    ...(order.isFree ? ['Your coupon covers the full amount, so there is nothing to pay.'] : []),
     '',
     'Shipping to:',
     ...[order.customerName, ...order.addressLines, order.customerPhone].filter(Boolean),
@@ -355,7 +362,8 @@ export function storeOwnerEmails() {
 
 export function renderOwnerEmail(order) {
   const adminUrl = `${siteUrl()}/admin/orders`
-  const isCod = order.paymentMethod === 'cod'
+  const isCod = order.paymentMethod === 'cod' && !order.isFree
+  const totalLabel = order.isFree ? 'Nothing to collect (coupon)' : isCod ? 'To collect on delivery' : 'Total paid'
   const time = new Date(order.createdAt).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Kolkata' })
   const qtyTotal = order.items.reduce((s, i) => s + i.qty, 0)
 
@@ -383,7 +391,11 @@ export function renderOwnerEmail(order) {
     <div style="font-family:${MONO};font-size:14px;color:${C.sage};padding-top:4px;">${esc(order.orderNumber)}</div>
     <h1 class="h1" style="margin:12px 0 0;font-family:${SERIF};font-weight:normal;font-size:30px;line-height:36px;color:${C.green};">${inr(order.total)} &middot; ${qtyTotal} item${qtyTotal === 1 ? '' : 's'}</h1>
     <p style="margin:8px 0 0;font-family:${SANS};font-size:14px;line-height:21px;color:${C.ink};">${esc(order.customerName || 'A customer')} ordered on ${esc(order.dateLabel)} at ${esc(time)}. ${
-      isCod ? `<strong style="color:${C.stamp};">Cash on delivery</strong>: collect ${inr(order.total)}.` : 'Paid online via Razorpay.'
+      order.isFree
+        ? 'Coupon covers the full amount: nothing to collect.'
+        : isCod
+        ? `<strong style="color:${C.stamp};">Cash on delivery</strong>: collect ${inr(order.total)}.`
+        : 'Paid online via Razorpay.'
     }</p>
 
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:18px;border-top:1px solid ${C.line};">
@@ -406,7 +418,7 @@ export function renderOwnerEmail(order) {
           ? `<tr><td style="padding:3px 0;font-family:${SANS};font-size:14px;color:${C.ink};">Coupon${order.couponCode ? ` <span style="font-family:${MONO};">${esc(order.couponCode)}</span>` : ''}</td><td align="right" style="padding:3px 0;font-family:${SANS};font-size:14px;color:${C.ink};white-space:nowrap;">&minus;${inr(order.discount)}</td></tr>`
           : ''
       }
-      <tr><td style="padding:3px 0;font-family:${SANS};font-size:16px;font-weight:bold;color:${C.green};">${isCod ? 'To collect on delivery' : 'Total paid'}</td><td align="right" style="padding:3px 0;font-family:${SANS};font-size:16px;font-weight:bold;color:${C.green};white-space:nowrap;">${inr(order.total)}</td></tr>
+      <tr><td style="padding:3px 0;font-family:${SANS};font-size:16px;font-weight:bold;color:${C.green};">${totalLabel}</td><td align="right" style="padding:3px 0;font-family:${SANS};font-size:16px;font-weight:bold;color:${C.green};white-space:nowrap;">${inr(order.total)}</td></tr>
     </table>
 
     <div style="padding-top:24px;">${button(adminUrl, 'Open orders in admin')}</div>
@@ -414,7 +426,7 @@ export function renderOwnerEmail(order) {
 
   const html = shell({
     title: `New order ${order.orderNumber}`,
-    preheader: `${order.customerName || 'New order'}: ${inr(order.total)}, ${isCod ? 'cash on delivery' : 'paid online'}`,
+    preheader: `${order.customerName || 'New order'}: ${inr(order.total)}, ${order.isFree ? 'free (coupon)' : isCod ? 'cash on delivery' : 'paid online'}`,
     body,
   })
 
@@ -429,7 +441,7 @@ export function renderOwnerEmail(order) {
     '',
     ...order.items.map((i) => `${i.name}  ${i.qty} x ${inr(i.unitPrice)} = ${inr(i.lineTotal)}`),
     ...(order.discount > 0 ? [`Coupon ${order.couponCode ?? ''}: -${inr(order.discount)}`] : []),
-    `${isCod ? 'To collect on delivery' : 'Total paid'}: ${inr(order.total)}`,
+    `${totalLabel}: ${inr(order.total)}`,
     '',
     'Ship to:',
     ...[order.customerName, ...order.addressLines].filter(Boolean),
@@ -438,7 +450,7 @@ export function renderOwnerEmail(order) {
     `Admin: ${adminUrl}`,
   ].join('\n')
 
-  const subject = `New order ${order.orderNumber}: ${inr(order.total)} (${isCod ? 'COD' : 'paid'}) from ${order.customerName || 'a customer'}`
+  const subject = `New order ${order.orderNumber}: ${inr(order.total)} (${order.isFree ? 'free' : isCod ? 'COD' : 'paid'}) from ${order.customerName || 'a customer'}`
   return { subject, html, text }
 }
 
