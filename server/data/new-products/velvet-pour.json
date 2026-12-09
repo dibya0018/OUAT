@@ -1,0 +1,48 @@
+{
+  "id": "p-velvet-pour",
+  "slug": "velvet-pour",
+  "collection": "jewellery",
+  "name": "Velvet Pour | Upcycled from Baileys Irish Cream Bottles",
+  "price": 1699,
+  "stock": 10,
+  "active": true,
+  "isNew": true,
+  "featured": false,
+  "origin": "upcycled Baileys Irish Cream bottles",
+  "colour": "Black",
+  "shortStory": "A little indulgence, reimagined.",
+  "description": "Velvet Pour earrings are handcrafted using glass beads made from discarded Baileys bottles, giving beautiful glass a second life as wearable art. With their rich, soft-toned glass and contemporary design, they bring a touch of understated charm to your everyday style.",
+  "details": {
+    "material": "Glass beads from upcycled Baileys Irish Cream bottles, with brass metal, made by hand.",
+    "care": "Handle with care as the beads are made from glass by hand: avoid dropping, knocking or placing them under pressure. Avoid spraying perfume, hairspray or other chemicals directly onto the earrings. Store in the cotton pouch when not in use and keep away from prolonged exposure to moisture.",
+    "shipping": "Ships from Goa within 3 to 5 working days, packed in recycled card.",
+    "compareAtPrice": null,
+    "benefits": [],
+    "packOptions": [],
+    "videoUrl": "",
+    "sections": [
+      {
+        "title": "Product Details",
+        "content": "• Glass: Upcycled Baileys Irish Cream bottles\n• Metal: Brass\n• Packaging: Comes with a cotton pouch"
+      },
+      {
+        "title": "Care Instructions",
+        "content": "• Handle with care as the beads are made from glass by hand.\n• Avoid dropping, knocking or placing under pressure.\n• Avoid spraying perfume, hairspray or other chemicals directly onto the earrings.\n• Store in the provided cotton pouch when not in use.\n• Keep away from prolonged exposure to moisture."
+      }
+    ]
+  },
+  "images": [
+    {
+      "file": "velvet-pour-1.webp",
+      "alt": "Velvet Pour earrings, four dark glass pieces in brass settings, on raked sand beside a piece of driftwood"
+    },
+    {
+      "file": "velvet-pour-2.webp",
+      "alt": "Velvet Pour earrings on a folded cream card under sprigs of baby’s breath"
+    },
+    {
+      "file": "velvet-pour-3.webp",
+      "alt": "Velvet Pour earrings resting on white and grey display blocks"
+    }
+  ]
+}

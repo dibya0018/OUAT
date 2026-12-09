@@ -2,6 +2,7 @@
  * Create a product, or update it, from a JSON file in server/data/new-products/.
  *   node server/scripts/add-product.js server/data/new-products/the-glass-garden.json          # preview only
  *   node server/scripts/add-product.js server/data/new-products/the-glass-garden.json --apply  # write to the DB
+ *   add --hidden to save it off sale whatever the file says, e.g. until its photos are deployed
  *
  * Photos are listed by file name and must be in server/uploads-seed/products/<id>/: every deploy copies
  * that folder into the live upload folder (and serves it as a fallback), so they load at
@@ -19,12 +20,14 @@ import { replaceProductImages } from '../lib/productImagesDb.js'
 // Same folder as UPLOAD_SEED_ROOT in lib/productImageUpload.js, which also creates and fills the upload folder on import.
 const UPLOAD_SEED_ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '../uploads-seed')
 
-const [file, flag] = process.argv.slice(2)
+const args = process.argv.slice(2)
+const file = args.find((arg) => !arg.startsWith('--'))
 if (!file) {
-  console.error('Usage: node server/scripts/add-product.js <product.json> [--apply]')
+  console.error('Usage: node server/scripts/add-product.js <product.json> [--apply] [--hidden]')
   process.exit(1)
 }
-const apply = flag === '--apply'
+const apply = args.includes('--apply')
+const hidden = args.includes('--hidden')
 const p = JSON.parse(fs.readFileSync(file, 'utf8'))
 
 for (const key of ['id', 'slug', 'collection', 'name', 'price']) {
@@ -65,7 +68,7 @@ const params = {
   p_name: p.name,
   p_price: Number(p.price),
   p_available_quantity: existing ? existing.available_quantity : Number(p.stock ?? 0),
-  p_is_active: p.active ? 1 : 0,
+  p_is_active: p.active && !hidden ? 1 : 0,
   p_is_new: p.isNew ? 1 : 0,
   p_featured: p.featured ? 1 : 0,
   p_created_at: existing ? toDate(existing.created_at) : new Date().toISOString().slice(0, 10),

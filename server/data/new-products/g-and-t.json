@@ -1,0 +1,44 @@
+{
+  "id": "p-g-and-t",
+  "slug": "g-and-t",
+  "collection": "jewellery",
+  "name": "G&T | Upcycled from Gin Bottles",
+  "price": 1699,
+  "stock": 10,
+  "active": true,
+  "isNew": true,
+  "featured": false,
+  "origin": "upcycled gin bottles",
+  "colour": "Aqua",
+  "shortStory": "A little spirit, a lot of style!",
+  "description": "G&T earrings transform discarded gin bottles into handcrafted statement jewellery. Each glass bead is carefully shaped and finished by hand, giving once-forgotten glass a new life as a unique accessory. A playful nod to good times, thoughtful design and conscious fashion.",
+  "details": {
+    "material": "Upcycled gin bottle glass beads with brass metal, made by hand.",
+    "care": "Handle with care as the beads are made from glass: avoid dropping, knocking or placing them under pressure. Avoid spraying perfume, hairspray or chemicals directly onto the earrings. Store in the cotton pouch when not in use and keep away from prolonged exposure to moisture.",
+    "shipping": "Ships from Goa within 3 to 5 working days, packed in recycled card.",
+    "compareAtPrice": null,
+    "benefits": [],
+    "packOptions": [],
+    "videoUrl": "",
+    "sections": [
+      {
+        "title": "Product Details",
+        "content": "• Glass: Upcycled gin bottle glass beads\n• Craftsmanship: Made by hand, with each bead carefully crafted and finished\n• Metal: Brass\n• Packaging: Comes with a cotton pouch"
+      },
+      {
+        "title": "Care Instructions",
+        "content": "• Handle with care as the beads are made from glass.\n• Avoid dropping, knocking or placing under pressure.\n• Avoid spraying perfume, hairspray or chemicals directly onto the earrings.\n• Store in the provided cotton pouch when not in use.\n• Keep away from prolonged exposure to moisture."
+      }
+    ]
+  },
+  "images": [
+    {
+      "file": "g-and-t-1.webp",
+      "alt": "G&T earrings, four pale aqua glass pieces in brass settings, lying in rippling water on a sand-coloured surface"
+    },
+    {
+      "file": "g-and-t-2.webp",
+      "alt": "A G&T earring worn on a pale sculpted bust, hanging just below the ear"
+    }
+  ]
+}
