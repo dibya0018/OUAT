@@ -56,16 +56,9 @@ function toEntry(collection, index) {
     description: collection.description,
     to: getCollectionPath(collection.slug),
     numeral: String(index + 1).padStart(2, '0'),
-    // The jewellery collection is not open yet.
-    soon: collection.slug === 'jewellery',
     src,
     framing: src ? framingFor(src) : CENTRED,
   }
-}
-
-/** The tiny tag beside a collection that has not opened. */
-function SoonTag() {
-  return <span className="home-label whitespace-nowrap text-accent">Coming soon</span>
 }
 
 /** A collection as a card: photograph, numeral, name, tagline. Used where there is no hover. */
@@ -86,7 +79,6 @@ function CollectionCard({ entry }) {
         )}
         <div className="mt-5 flex items-baseline justify-between gap-4">
           <span className="home-label tabular-nums text-ink-soft">{entry.numeral}</span>
-          {entry.soon && <SoonTag />}
         </div>
         <div className="mt-2 flex items-end justify-between gap-4">
           <h3 className="home-display-md text-ink">{entry.name}</h3>
@@ -185,7 +177,6 @@ export default function CollectionsIndex() {
                             <h3 className={cx('home-display-lg', isActive ? 'text-primary' : 'text-ink')}>
                               {entry.name}
                             </h3>
-                            {entry.soon && <SoonTag />}
                           </div>
                           <p className="mt-3 text-sm text-ink-soft">{entry.tagline}</p>
                         </div>

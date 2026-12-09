@@ -1,0 +1,52 @@
+{
+  "id": "p-the-glass-garden",
+  "slug": "the-glass-garden",
+  "collection": "jewellery",
+  "name": "The Glass Garden | Upcycled Glass Statement Earrings",
+  "price": 1699,
+  "stock": 10,
+  "active": false,
+  "isNew": true,
+  "featured": false,
+  "origin": "upcycled wine, beer and whisky bottles",
+  "colour": "Blue and green",
+  "shortStory": "A garden of colour, crafted from yesterday’s glass.",
+  "description": "Inspired by floral forms, these statement earrings feature colourful glass beads handcrafted from discarded wine, beer and whisky bottles. Each bead is given a new life, transforming discarded glass into wearable art.\n\nFinished with brass metal detailing, every pair celebrates creativity, conscious craftsmanship and the beauty of second chances.",
+  "details": {
+    "material": "Beads of upcycled wine, beer and whisky bottle glass, with brass metal hardware.",
+    "care": "Handle with care: the beads are glass and can break if dropped or knocked against hard surfaces. Avoid spraying perfume, deodorant or hairspray directly onto the earrings. Keep away from water, moisture and chemicals, and remove before showering, swimming or exercising. Store in the cotton pouch when not in use and clean gently with a soft, dry cloth.",
+    "shipping": "Ships from Goa within 3 to 5 working days, packed in recycled card.",
+    "compareAtPrice": null,
+    "benefits": [],
+    "packOptions": [],
+    "videoUrl": "",
+    "sections": [
+      {
+        "title": "Product Details",
+        "content": "• Beads: Upcycled wine, beer and whisky bottle glass\n• Hardware: Brass metal\n• Comes with: Reusable cotton pouch"
+      },
+      {
+        "title": "Care Instructions",
+        "content": "• Handle with care. The beads are made of glass and can break if dropped or knocked against hard surfaces.\n• Avoid spraying perfume, deodorant or hairspray directly onto the earrings.\n• Keep away from water, moisture and chemicals.\n• Remove before showering, swimming or exercising.\n• Store in the provided cotton pouch when not in use.\n• Clean gently with a soft, dry cloth."
+      }
+    ],
+    "note": {
+      "title": "",
+      "content": "Every piece carries a little story of transformation. Wear it well."
+    }
+  },
+  "images": [
+    {
+      "file": "the-glass-garden-1.webp",
+      "alt": "The Glass Garden earrings hanging from a pale pink calla lily stem: brass arches with a fringe of blue, green and amber glass beads"
+    },
+    {
+      "file": "the-glass-garden-2.webp",
+      "alt": "The Glass Garden earrings hanging from a budding orchid stem against a sage-green backdrop"
+    },
+    {
+      "file": "the-glass-garden-3.webp",
+      "alt": "The Glass Garden earrings hanging from the stem of a deep pink calla lily on a white background"
+    }
+  ]
+}

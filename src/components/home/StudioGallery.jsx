@@ -94,8 +94,6 @@ export default function StudioGallery() {
               className="col-span-5 mt-[50%] md:col-span-3 md:mt-24 lg:mt-28"
             >
               Green glass pendant
-              <span className="sr-only">. </span>
-              <span className="block text-accent">Jewellery, coming soon</span>
             </Plate>
             <Plate
               src={reshapedImg}

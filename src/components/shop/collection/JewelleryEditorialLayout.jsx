@@ -13,7 +13,7 @@ import { collectionLabel } from '../../../lib/collections'
 import { cx } from '../../../lib/format'
 
 /** Set to false to open the collection: removes the frosted "Coming soon" pane. */
-const COMING_SOON = true
+const COMING_SOON = false
 
 const PROMISES =['One of a kind', 'Set in brass by hand', 'Gift-ready pouch', 'Women-led studio']
 
