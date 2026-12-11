@@ -45,6 +45,9 @@
   --font-sans: 'Montserrat', system-ui, -apple-system, 'Segoe UI', sans-serif;
   /* Handwritten voice for personal notes (e.g. the founder's letter). */
   --font-hand: 'Caveat', 'Segoe Print', 'Bradley Hand', cursive;
+  /* Calligraphy and a classic serif for the jewellery "Gin to Gems" heading. */
+  --font-script: 'Great Vibes', 'Segoe Script', 'Brush Script MT', cursive;
+  --font-classic: 'Cormorant Garamond', Garamond, Georgia, serif;
 
   --text-xs: 0.75rem;
   --text-xs--line-height: 1.5;

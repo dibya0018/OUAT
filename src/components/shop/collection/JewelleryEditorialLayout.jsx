@@ -1,7 +1,6 @@
 import Container from '../../ui/Container'
 import ProductGrid from '../../product/ProductGrid'
 import Button from '../../ui/Button'
-import EditorialTitle from '../../ui/EditorialTitle'
 import CollectionNewsletterBand from '../CollectionNewsletterBand'
 import CollectionStoryPanel from '../CollectionStoryPanel'
 import CollectionSortControl from './CollectionSortControl'
@@ -38,8 +37,17 @@ export default function JewelleryEditorialLayout({ collection, products, loading
             <div className="flex items-center px-4 py-12 sm:px-6 md:px-10 md:py-16 lg:py-24 xl:pl-[max(2.5rem,calc((100vw-80rem)/2+2.5rem))]">
               <div className="w-full max-w-xl">
                 <Crumbs name={collectionLabel('jewellery')} />
-                <p className="eyebrow mt-8 text-primary">{editorial.heroEyebrow}</p>
-                <EditorialTitle as="h1" size="lg" stacked accent={heroAccent} rest={heroRest} className="mt-4" />
+                {/* A wordmark: "Gin to Gems" in calligraphy, the subtitle centred below. */}
+                <h1 className="mt-6 inline-flex flex-col items-center">
+                  <span className="font-script text-[4rem] leading-[1.15] font-normal tracking-normal whitespace-nowrap text-ink sm:text-[5rem] lg:text-[6.25rem]">
+                    {heroAccent} {heroRest}
+                  </span>
+                  {editorial.hero.subtitle && (
+                    <span className="-mt-1 block pl-[0.22em] font-classic text-xl font-medium tracking-[0.22em] text-ink-soft sm:text-2xl lg:text-[1.75rem]">
+                      {editorial.hero.subtitle}
+                    </span>
+                  )}
+                </h1>
                 <p className="mt-6 max-w-xl text-balance text-ink-soft">{description}</p>
                 <div className="mt-8">
                   <Button href={`#${editorial.piecesId}`}>{editorial.hero.primary}</Button>

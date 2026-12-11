@@ -274,10 +274,12 @@ export const COLLECTION_EDITORIAL = {
     piecesId: 'jewellery-pieces',
     heroEyebrow: 'Jewellery',
     hero: {
-      accent: 'Once Upon a Time,',
-      rest: 'I Was a Bottle',
-      lede: 'Now I’m a little piece of wearable art. Crafted from upcycled wine, champagne and gin bottles, each piece is transformed into a timeless treasure with its own story to tell.',
-      tagline: 'Wear the Change',
+      // Set as a calligraphy wordmark, with `subtitle` in spaced serif under it.
+      accent: 'Gin to',
+      rest: 'Gems',
+      subtitle: 'Upcycled Jewellery',
+      lede: 'Once a bottle, now a piece of wearable art. Discover handcrafted earrings made from upcycled wine, gin, beer, champagne, whisky and perfume bottles. Each piece is thoughtfully transformed into a unique expression of creativity, where discarded glass finds a new purpose and a beautiful way to shine.',
+      tagline: 'Wear the Change. Carry the Story.',
       primary: 'Shop Now',
     },
     heroOnDark: false,
@@ -313,8 +315,12 @@ export const COLLECTION_EDITORIAL = {
     },
     story: {
       eyebrow: 'The essence of Goa',
-      title: 'Fragments from the bench, worn close to the skin.',
-      body: 'Our glassware leaves beautiful offcuts. We tumble them smooth, like sea glass, and set each piece in brass by hand. No two fragments match; that is the point.',
+      titleAccent: 'Once upon a time, I was a bottle.',
+      title: 'Today, I’m a jewel with a story.',
+      body: [
+        'I once held a drink, was part of a celebration and witnessed countless little moments. My journey didn’t end when I was empty. Carefully cut, shaped and hand-finished, I found a new life as a beautiful piece of wearable art, set in brass and made to be treasured.',
+        'Every fragment has a past. Every jewel tells a new story. No two are ever alike.',
+      ],
       image: jewelleryStory,
       imageAlt: 'Woman wearing sea-glass jewellery on a Goa beach at sunset',
       imagePosition: 'object-[72%_center] lg:object-right',
@@ -350,8 +356,9 @@ export const COLLECTION_EDITORIAL = {
     newsletter: {
       id: 'jewellery-newsletter',
       eyebrow: 'Stay close',
-      title: 'Receive a little of Goa,',
-      titleLine2: 'new jewellery first.',
+      title: 'A little more Goa,',
+      titleLine2: 'a little more O.U.A.T.',
+      body: 'Be the first to discover new collections, fresh creations and stories of transformation.',
     },
   },
 }

@@ -25,7 +25,12 @@ export default function CollectionStoryPanel({
               {titleAccent && <span className="text-primary">{titleAccent} </span>}
               {title}
             </h2>
-            {body && <p className="mt-6 text-base leading-relaxed text-ink-soft md:text-[1.05rem]">{body}</p>}
+            {/* `body` is one paragraph, or a list of them. */}
+            {[body].flat().filter(Boolean).map((paragraph, i) => (
+              <p key={i} className={`${i ? 'mt-4' : 'mt-6'} text-base leading-relaxed text-ink-soft md:text-[1.05rem]`}>
+                {paragraph}
+              </p>
+            ))}
             <Link to={storyLink} className="link-underline mt-8 inline-block text-sm text-primary">
               Read our story
             </Link>
