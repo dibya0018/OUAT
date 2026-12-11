@@ -118,7 +118,7 @@ export default function StoryPage() {
               <ImagePlaceholder
                 src={founderPortrait}
                 ratio="product"
-                alt="Atika Gaur, founder of O.U.A.T., laughing as she sits on a patterned armchair"
+                alt="Atika Gaur, founder of O.U.A.T., sketching earring designs in a notebook at her desk, with blue upcycled glass earrings laid out beside her"
                 imgClassName="object-top"
               />
             </Reveal>
