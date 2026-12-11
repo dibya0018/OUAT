@@ -5,6 +5,7 @@ import CollectionNewsletterBand from '../CollectionNewsletterBand'
 import CollectionStoryPanel from '../CollectionStoryPanel'
 import CollectionSortControl from './CollectionSortControl'
 import JewelleryComingSoon from './JewelleryComingSoon'
+import JewelleryHeroSlides from './JewelleryHeroSlides'
 import { Crumbs, PieceCount } from './parts'
 import { useCollectionPage } from './useCollectionPage'
 import { HEADER_PAD } from '../../../lib/collectionUi'
@@ -14,6 +15,13 @@ import heroImage from '../../images/jewellery-glass-garden.webp'
 
 /** Set to true to close the collection again behind the frosted "Coming soon" pane. */
 const COMING_SOON = false
+
+/** The hero slideshow opens on this photo, then moves through each piece's main photo. */
+const HERO_OPENING = {
+  src: heroImage,
+  alt: 'The Glass Garden earrings, brass arches fringed with blue and green glass beads, hanging from a budding orchid stem',
+  position: 'object-[50%_45%]',
+}
 
 /** Jewellery — laid out like Glassware: split hero (copy left, photograph right), the pieces, story, newsletter. */
 export default function JewelleryEditorialLayout({ collection, products, loading, collectionSlug }) {
@@ -31,10 +39,10 @@ export default function JewelleryEditorialLayout({ collection, products, loading
       {COMING_SOON && <JewelleryComingSoon />}
       {/* While the collection is closed, the layout below is only a blurred backdrop. */}
       <div inert={COMING_SOON} aria-hidden={COMING_SOON || undefined}>
-        {/* Hero: copy left, photograph right */}
+        {/* Hero: copy left, a slideshow of the pieces right. On phones and tablets the slideshow comes first. */}
         <section className={cx('bg-cream', HEADER_PAD)}>
           <div className="grid grid-cols-1 lg:grid-cols-2">
-            <div className="flex items-center px-4 py-12 sm:px-6 md:px-10 md:py-16 lg:py-24 xl:pl-[max(2.5rem,calc((100vw-80rem)/2+2.5rem))]">
+            <div className="flex items-center px-4 py-10 sm:px-6 md:px-10 md:py-14 lg:py-24 xl:pl-[max(2.5rem,calc((100vw-80rem)/2+2.5rem))]">
               <div className="w-full max-w-xl">
                 <Crumbs name={collectionLabel('jewellery')} />
                 {/* A wordmark: "Gin to Gems" in calligraphy, the subtitle centred below. */}
@@ -53,20 +61,18 @@ export default function JewelleryEditorialLayout({ collection, products, loading
                   <Button href={`#${editorial.piecesId}`}>{editorial.hero.primary}</Button>
                 </div>
                 {editorial.hero.tagline && (
-                  <p className="mt-12 border-t border-line pt-6 font-display text-2xl text-primary">
+                  <p className="mt-10 border-t border-line pt-6 font-display text-xl text-primary sm:text-2xl lg:mt-12">
                     {editorial.hero.tagline}
                   </p>
                 )}
               </div>
             </div>
-            <div className="relative min-h-[20rem] lg:min-h-[38rem]">
-              <img
-                src={heroImage}
-                alt="The Glass Garden earrings, brass arches fringed with blue and green glass beads, hanging from a budding orchid stem"
-                className="absolute inset-0 h-full w-full object-cover object-[50%_45%]"
-                fetchPriority="high"
-              />
-            </div>
+            <JewelleryHeroSlides
+              products={list}
+              opening={HERO_OPENING}
+              // Portrait on phones, so each 4:5 product photo shows whole; beside the copy from lg up.
+              className="order-first aspect-[4/5] sm:aspect-[4/3] lg:order-none lg:aspect-auto lg:min-h-[38rem]"
+            />
           </div>
         </section>
 
