@@ -3,7 +3,7 @@ import processReshaped from '../components/images/process-reshaped.webp'
 import goaSunset from '../components/images/goa-sunset.webp'
 import processReborn from '../components/images/process-reborn.webp'
 import processRescued from '../components/images/process-rescued.webp'
-import jewelleryStory from '../components/images/jewellery-story.webp'
+import jewelleryStory from '../components/images/jewellery-story-sand.webp'
 import jewelleryPendant from '../components/images/jewellery-pendant.webp'
 import jewelleryEarrings from '../components/images/jewellery-earrings.webp'
 
@@ -322,8 +322,9 @@ export const COLLECTION_EDITORIAL = {
         'Every fragment has a past. Every jewel tells a new story. No two are ever alike.',
       ],
       image: jewelleryStory,
-      imageAlt: 'Woman wearing sea-glass jewellery on a Goa beach at sunset',
-      imagePosition: 'object-[72%_center] lg:object-right',
+      imageAlt:
+        'Upcycled glass earrings laid out on golden sand between two half-buried wine bottles: black, deep blue and grey-green drops, brass arches fringed with glass beads, and slim glass studs',
+      imagePosition: 'object-[center_30%]',
     },
     categories: {
       eyebrow: 'Shop by piece',
