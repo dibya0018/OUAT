@@ -49,7 +49,6 @@ export const collections = [
     heroTitleRest: 'sea glass adorns.',
     description:
       'Eco-chic jewellery crafted from upcycled wine, champagne, and gin bottles. Once waste, now timeless, one-of-a-kind treasures.',
-    audienceLine: 'Quiet luxury for her: personal pieces that layer from morning to evening.',
     sortOrder: 3,
     image: {
       src: null,
