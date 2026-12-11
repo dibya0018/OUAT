@@ -9,7 +9,7 @@
   "isNew": true,
   "featured": false,
   "origin": "upcycled Baileys Irish Cream bottles",
-  "colour": "Blue",
+  "colour": "Black",
   "shortStory": "A little indulgence, reimagined.",
   "description": "Velvet Pour earrings are handcrafted using glass beads made from discarded Baileys bottles, giving beautiful glass a second life as wearable art. With their rich, soft-toned glass and contemporary design, they bring a touch of understated charm to your everyday style.",
   "details": {
@@ -33,12 +33,16 @@
   },
   "images": [
     {
-      "file": "velvet-pour-clay.webp",
-      "alt": "Velvet Pour earrings, four bright blue glass pieces in brass settings, on a cracked slab of pale clay scattered with crumbs"
+      "file": "velvet-pour-1.webp",
+      "alt": "Velvet Pour earrings, four dark glass pieces in brass settings, on raked sand beside a piece of driftwood"
     },
     {
-      "file": "velvet-pour-plate.webp",
-      "alt": "Velvet Pour earrings on a speckled cream ceramic plate beside folds of brown fabric"
+      "file": "velvet-pour-2.webp",
+      "alt": "Velvet Pour earrings on a folded cream card under sprigs of baby’s breath"
+    },
+    {
+      "file": "velvet-pour-3.webp",
+      "alt": "Velvet Pour earrings resting on white and grey display blocks"
     }
   ]
 }

@@ -9,7 +9,7 @@
   "isNew": true,
   "featured": false,
   "origin": "upcycled whisky bottles",
-  "colour": "Dark blue",
+  "colour": "Deep blue",
   "shortStory": "Deep, mysterious and effortlessly elegant.",
   "description": "Midnight Muse earrings transform discarded whisky bottles into beautiful handcrafted glass jewellery: a little colour, a little character and a whole lot of conscious style.",
   "details": {
@@ -33,16 +33,12 @@
   },
   "images": [
     {
-      "file": "midnight-muse-sand.webp",
-      "alt": "Midnight Muse earrings, four dark blue glass pieces in brass settings, on raked sand beside a piece of driftwood"
+      "file": "midnight-muse-1.webp",
+      "alt": "Midnight Muse earrings, four deep blue glass pieces in brass settings, on a cracked slab of pale clay scattered with crumbs"
     },
     {
-      "file": "midnight-muse-card.webp",
-      "alt": "Midnight Muse earrings on a folded cream card under sprigs of baby’s breath"
-    },
-    {
-      "file": "midnight-muse-blocks.webp",
-      "alt": "Midnight Muse earrings resting on white and grey display blocks"
+      "file": "midnight-muse-2.webp",
+      "alt": "Midnight Muse earrings on a speckled cream ceramic plate beside folds of brown fabric"
     }
   ]
 }
