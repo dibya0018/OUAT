@@ -92,7 +92,13 @@ export default function JewelleryEditorialLayout({ collection, products, loading
           </Container>
         </section>
 
-        <CollectionStoryPanel {...story} textClass="bg-[#f7f4eb]" />
+        {/* The story photo is portrait: frame it 4:5 in a fixed column so it shows whole on wide screens. */}
+        <CollectionStoryPanel
+          {...story}
+          textClass="bg-[#f7f4eb] lg:justify-center"
+          gridClass="lg:grid-cols-[minmax(0,1fr)_28rem] xl:grid-cols-[minmax(0,1fr)_36rem] 2xl:grid-cols-[minmax(0,1fr)_42rem]"
+          imageClass="aspect-[4/5] sm:aspect-[4/3] lg:aspect-[4/5] lg:self-stretch"
+        />
 
         <CollectionNewsletterBand {...newsletter} />
       </div>

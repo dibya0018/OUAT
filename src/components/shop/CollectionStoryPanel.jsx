@@ -11,6 +11,10 @@ export default function CollectionStoryPanel({
   storyLink = '/about',
   reverse = false,
   textClass = 'bg-cream',
+  /** Column split from lg up. */
+  gridClass = 'lg:grid-cols-2',
+  /** Size of the photo frame. */
+  imageClass = 'min-h-[22rem] lg:min-h-[32rem]',
 }) {
   const textBlock = (
     <div
@@ -39,7 +43,7 @@ export default function CollectionStoryPanel({
   )
 
   const imageBlock = (
-    <div className="relative min-h-[22rem] w-full lg:min-h-[32rem]">
+    <div className={`relative w-full ${imageClass}`}>
       <img
         src={image}
         alt={imageAlt}
@@ -50,7 +54,7 @@ export default function CollectionStoryPanel({
 
   return (
     <section className="border-t border-line/40" aria-labelledby="collection-story">
-      <div className="grid grid-cols-1 lg:grid-cols-2 lg:grid-rows-1">
+      <div className={`grid grid-cols-1 lg:grid-rows-1 ${gridClass}`}>
         {reverse ? (
           <>
             {imageBlock}
