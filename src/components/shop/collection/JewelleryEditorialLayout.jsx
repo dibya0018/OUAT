@@ -93,11 +93,11 @@ export default function JewelleryEditorialLayout({ collection, products, loading
         </section>
 
         {/* The story photo is cropped close to the earrings (about 11:10): frame it at that shape, half the
-            width from lg up but no wider than 72rem, so it never turns into a thin strip on wide screens. */}
+            width from lg up but no wider than 52rem, so the panel stays under ~760px tall on wide screens. */}
         <CollectionStoryPanel
           {...story}
           textClass="bg-[#f7f4eb] lg:justify-center"
-          gridClass="lg:grid-cols-[minmax(0,1fr)_min(50%,72rem)]"
+          gridClass="lg:grid-cols-[minmax(0,1fr)_min(50%,52rem)]"
           imageClass="aspect-[11/10] lg:self-stretch"
         />
 
