@@ -324,7 +324,8 @@ export const COLLECTION_EDITORIAL = {
       image: jewelleryStory,
       imageAlt:
         'Upcycled glass earrings laid out on golden sand beside half-buried wine bottles: black, deep blue and grey-green drops, brass arches fringed with glass beads, and slim glass studs',
-      imagePosition: 'object-center',
+      // Wide screens crop top and bottom: 47% keeps all four drop pairs in frame.
+      imagePosition: 'object-[center_47%]',
     },
     categories: {
       eyebrow: 'Shop by piece',
