@@ -88,9 +88,10 @@ export default function Footer() {
         </div>
 
         <div className="mt-12 border-t border-white/20 pt-6 text-xs leading-relaxed text-cream/60 md:mt-14 md:flex md:items-center md:justify-between md:gap-8">
-          <p className="md:max-w-[min(100%,28rem)]">
-            © {YEAR} {SITE.name} {SITE.longName}. All rights reserved.
-          </p>
+          <div className="md:max-w-[min(100%,28rem)]">
+            <p>© {YEAR} {SITE.name} {SITE.longName}. All rights reserved.</p>
+            <p className="mt-1">Developed by Bipminds Tech</p>
+          </div>
           <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-2 md:mt-0 md:justify-end">
             {POLICY_LINKS.map((l) => (
               <li key={l.to}>
